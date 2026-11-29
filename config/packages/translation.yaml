@@ -1,0 +1,8 @@
+framework:
+    default_locale: vi
+    enabled_locales: ['vi', 'en']
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks:
+            - vi
+        providers:

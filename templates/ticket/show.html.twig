@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ ticket.code }}{% endblock %}
+
+{% block body %}
+    {% set f = ticket.flight %}
+    <a class="back" href="{{ path('app_ticket_index') }}">{{ 'ticket.back'|trans }}</a>
+
+    <div class="big-pass">
+        <div class="bp-left">
+            <div class="bp-head">
+                <span class="al-badge al-light">{{ f.flightNumber|slice(0, 2) }}</span>
+                <b>{{ f.airline }}</b>
+                <span class="bp-label">{{ 'ticket.boarding_pass'|trans }}</span>
+            </div>
+
+            <h1 class="sr-only">{{ ticket.code }}</h1>
+            <div class="bp-route">
+                <div><div class="bp-code">{{ f.origin }}</div><div class="bp-city">{{ ('city.' ~ f.origin)|trans }}</div><div class="bp-time">{{ f.departureAt|date('H:i') }}</div></div>
+                <div class="bp-mid"><small>{{ f.durationLabel }}</small><div class="track track-light"><span class="plane">✈</span></div><small>{{ 'home.nonstop'|trans }}</small></div>
+                <div class="bp-r"><div class="bp-code">{{ f.destination }}</div><div class="bp-city">{{ ('city.' ~ f.destination)|trans }}</div><div class="bp-time">{{ f.arrivalAt|date('H:i') }}</div></div>
+            </div>
+
+            <dl class="bp-grid">
+                <div><dt>{{ 'ticket.passenger'|trans }}</dt><dd>{{ ticket.passengerName }}</dd></div>
+                <div><dt>{{ 'ticket.flight'|trans }}</dt><dd>{{ f.flightNumber }}</dd></div>
+                <div><dt>{{ 'ticket.date'|trans }}</dt><dd>{{ f.departureAt|date('d/m/Y') }}</dd></div>
+                <div><dt>{{ 'ticket.gate'|trans }}</dt><dd>{{ f.gate }}</dd></div>
+                <div><dt>{{ 'ticket.seat'|trans }}</dt><dd>{{ ticket.seat }}</dd></div>
+                <div><dt>{{ 'ticket.cabin'|trans }}</dt><dd>{{ ticket.cabinLabel|trans }}</dd></div>
+                <div><dt>{{ 'ticket.baggage'|trans }}</dt><dd>{{ constant('App\\Entity\\Ticket::BAGGAGE_OPTIONS')[ticket.baggageKg]|trans }}</dd></div>
+                <div><dt>{{ 'ticket.aircraft'|trans }}</dt><dd>{{ f.aircraft }}</dd></div>
+                <div><dt>{{ 'ticket.boarding_time'|trans }}</dt><dd>{{ f.departureAt.modify('-40 minutes')|date('H:i') }}</dd></div>
+                <div><dt>{{ 'ticket.terminal'|trans }}</dt><dd>{{ f.gate starts with 'A' or f.gate starts with 'B' ? 'T1' : 'T2' }}</dd></div>
+                <div><dt>{{ 'ticket.boarding_group'|trans }}</dt><dd>{{ ticket.business ? 'ticket.group_priority'|trans : (ticket.seat|slice(0, -1) < 9 ? '2' : '3') }}</dd></div>
+                <div><dt>{{ 'ticket.counter_close'|trans }}</dt><dd>{{ f.departureAt.modify('-60 minutes')|date('H:i') }}</dd></div>
+            </dl>
+            <div class="bp-note">{{ 'ticket.boarding_note'|trans }}</div>
+        </div>
+
+        <div class="bp-right">
+            <div class="pnr pnr-light"><small>{{ 'ticket.pnr'|trans }}</small><b>{{ ticket.code }}</b></div>
+            <div class="barcode barcode-light barcode-lg" aria-hidden="true"></div>
+            <small class="bp-owner">{{ ticket.owner ? ticket.owner.displayName : '' }}</small>
+        </div>
+    </div>
+
+    <div class="card card-pad bill">
+        <div class="side-title">{{ 'ticket.payment'|trans }}</div>
+        <div class="bill-row"><span>{{ 'ticket.fare'|trans({'%cabin%': ticket.cabinLabel|trans}) }}</span><b>{{ bill.fare|number_format(0, ',', '.') }}đ</b></div>
+        <div class="bill-row"><span>{{ 'ticket.tax'|trans }}</span><b>{{ bill.tax|number_format(0, ',', '.') }}đ</b></div>
+        <div class="bill-row"><span>{{ 'ticket.baggage'|trans }}</span><b>{{ bill.baggage|number_format(0, ',', '.') }}đ</b></div>
+        <div class="bill-total"><span>{{ 'ticket.total_price'|trans }}</span><b>{{ bill.total|number_format(0, ',', '.') }}đ</b></div>
+        <div class="t-muted">{{ 'ticket.booked_at'|trans({'%time%': ticket.createdAt|date('d/m/Y H:i')}) }}</div>
+    </div>
+
+    {% if is_granted('TICKET_EDIT', ticket) or is_granted('TICKET_DELETE', ticket) %}
+        <div class="form-actions" style="margin-top: 20px;">
+            {% if is_granted('TICKET_EDIT', ticket) %}
+                <a class="btn" href="{{ path('app_ticket_edit', {id: ticket.id}) }}">{{ 'ticket.edit_btn'|trans }}</a>
+            {% endif %}
+            {% if is_granted('TICKET_DELETE', ticket) %}
+                {{ include('ticket/_delete_form.html.twig') }}
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

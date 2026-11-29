@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'ticket.list_title'|trans }}{% endblock %}
+
+{% block body %}
+    {% set mine = tickets|filter(t => t.owner and t.owner == app.user) %}
+    {% set others = tickets|filter(t => not (t.owner and t.owner == app.user)) %}
+    {% set spent = 0 %}{% for t in mine %}{% set spent = spent + t.totalPrice %}{% endfor %}
+
+    <div class="page-head">
+        <div>
+            <h1>{{ 'ticket.list_title'|trans }}</h1>
+            <p>{{ (app.user.admin ? 'ticket.admin_note' : 'ticket.user_note')|trans }}</p>
+        </div>
+        <a class="btn" href="{{ path('app_home') }}">{{ 'ticket.new'|trans }}</a>
+    </div>
+
+    <div class="stats">
+        <div class="card stat stat-total"><div class="num">{{ tickets|length }}</div><div class="lbl">{{ 'ticket.total'|trans }}</div></div>
+        <div class="card stat stat-mine"><div class="num">{{ mine|length }}</div><div class="lbl">{{ 'ticket.mine'|trans }}</div></div>
+        <div class="card stat stat-open"><div class="num">{{ spent|number_format(0, ',', '.') }}đ</div><div class="lbl">{{ 'ticket.spent'|trans }}</div></div>
+    </div>
+
+    <div class="section-title">{{ 'ticket.mine'|trans }}</div>
+    <div class="pass-list">
+        {% for ticket in mine %}
+            {{ include('ticket/_pass.html.twig') }}
+        {% else %}
+            <div class="card empty">{{ 'ticket.none'|trans }} <a href="{{ path('app_home') }}">{{ 'ticket.find_flights'|trans }}</a>.</div>
+        {% endfor %}
+    </div>
+
+    {% if others|length %}
+        <div class="section-title" style="margin-top: 32px;">{{ 'ticket.others_title'|trans }}</div>
+        <p class="t-muted" style="margin: -6px 0 14px;">{{ 'ticket.others_note'|trans }}</p>
+        <div class="pass-list">
+            {% for ticket in others %}
+                {{ include('ticket/_pass.html.twig') }}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

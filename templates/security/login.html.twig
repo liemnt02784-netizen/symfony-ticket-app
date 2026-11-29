@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'auth.login'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="auth-wrap">
+        <img class="logo-big" src="{{ asset('img/symfony_black_02.svg') }}" alt="Symfony">
+        <h1>{{ 'auth.login'|trans }}</h1>
+        <p class="sub">{{ 'auth.subtitle'|trans }}</p>
+
+        {% if app.environment == 'dev' %}
+        <style>
+            .quick{display:grid;gap:8px;margin-bottom:16px}
+            .quick button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 14px;border:1px solid #e2e5ea;border-radius:10px;background:#fff;font:inherit;cursor:pointer;text-align:left}
+            .quick button:hover{border-color:#4f46e5;background:#f5f4ff}
+            .quick small{color:#6b7280}
+        </style>
+        <div class="quick">
+            <button type="button" data-email="admin@demo.test" data-pass="demo1234"><span><b>Admin</b> <small>admin@demo.test</small></span><small>{{ 'auth.quick.admin'|trans }}</small></button>
+            <button type="button" data-email="an@demo.test" data-pass="demo1234"><span><b>An</b> <small>an@demo.test</small></span><small>{{ 'auth.quick.an'|trans }}</small></button>
+            <button type="button" data-email="binh@demo.test" data-pass="demo1234"><span><b>Bình</b> <small>binh@demo.test</small></span><small>{{ 'auth.quick.binh'|trans }}</small></button>
+        </div>
+        <script>
+            document.querySelectorAll('.quick button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    document.getElementById('username').value = b.dataset.email;
+                    document.getElementById('password').value = b.dataset.pass;
+                    document.querySelector('form[method=post]').requestSubmit();
+                });
+            });
+        </script>
+        {% endif %}
+
+        <div class="card card-pad card-top">
+            <form method="post">
+                {% if error %}
+                    <div class="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                {% endif %}
+
+                <div>
+                    <label for="username">{{ 'auth.email'|trans }}</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+                </div>
+                <div>
+                    <label for="password">{{ 'auth.password'|trans }}</label>
+                    <input type="password" name="_password" id="password" autocomplete="current-password" required>
+                </div>
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                <button class="btn" type="submit">{{ 'auth.login'|trans }}</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

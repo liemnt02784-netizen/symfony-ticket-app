@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'booking.edit_title'|trans({'%code%': ticket.code}) }}{% endblock %}
+
+{% block body %}
+    <a class="back" href="{{ path('app_ticket_show', {id: ticket.id}) }}">{{ 'booking.back_to'|trans({'%code%': ticket.code}) }}</a>
+    <div class="page-head">
+        <div>
+            <h1>{{ 'booking.edit_title'|trans({'%code%': ticket.code}) }}</h1>
+            <p>{{ 'booking.edit_sub'|trans }}</p>
+        </div>
+    </div>
+
+    {{ include('ticket/_form.html.twig', {'button_label': 'booking.update'|trans}) }}
+
+    {% if is_granted('TICKET_DELETE', ticket) %}
+        <div class="form-actions" style="margin-top: 20px;">
+            {{ include('ticket/_delete_form.html.twig') }}
+        </div>
+    {% endif %}
+{% endblock %}

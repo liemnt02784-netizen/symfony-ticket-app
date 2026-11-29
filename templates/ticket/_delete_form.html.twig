@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('app_ticket_delete', {'id': ticket.id}) }}" onsubmit="return confirm({{ 'ticket.cancel_confirm'|trans|json_encode|raw }});">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ ticket.id) }}">
+    <button class="btn btn-danger">{{ 'ticket.cancel_btn'|trans }}</button>
+</form>

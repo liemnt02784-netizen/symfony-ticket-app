@@ -1,0 +1,7 @@
+ticket:
+    name:
+        required: Hãy nhập họ tên hành khách.
+    seat:
+        required: Hãy chọn một ghế trên sơ đồ.
+        invalid: Số ghế không hợp lệ.
+        taken: 'Ghế {{ value }} đã có người đặt, hãy chọn ghế khác.'

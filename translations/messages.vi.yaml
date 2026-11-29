@@ -1,0 +1,127 @@
+app:
+    title: Đặt vé máy bay
+nav:
+    flights: Chuyến bay
+    tickets: Vé của tôi
+lang:
+    switch: Ngôn ngữ
+footer: >-
+    Symfony 8.1 · demo thuyết trình. Symfony là nhãn hiệu của Symfony SAS;
+    ứng dụng demo học tập này không liên kết hay được Symfony bảo trợ.
+auth:
+    login: Đăng nhập
+    logout: Đăng xuất
+    subtitle: Dùng tài khoản mẫu của demo.
+    email: Email
+    password: Mật khẩu
+    quick:
+        admin: sửa/xóa mọi vé
+        an: chỉ vé của An
+        binh: chỉ vé của Bình
+home:
+    title: Tìm chuyến bay
+    hero_title: Bay đi đâu hôm nay?
+    hero_sub: Chọn chuyến, chọn ghế, nhận vé trong vài giây.
+    from: Từ
+    to: Đến
+    date: Ngày đi
+    anywhere: Mọi nơi
+    search: Tìm chuyến bay
+    count: '%count% chuyến bay'
+    note: Đặt vé cần đăng nhập. Giá hiển thị là giá hạng phổ thông, chưa gồm thuế phí.
+    clear: Xóa bộ lọc
+    nonstop: Bay thẳng
+    from_price: từ
+    choose: Chọn
+    empty: Không có chuyến bay phù hợp. Thử đổi điểm đi, điểm đến hoặc ngày.
+city:
+    SGN: TP. Hồ Chí Minh
+    HAN: Hà Nội
+    DAD: Đà Nẵng
+    PQC: Phú Quốc
+    CXR: Nha Trang
+    DLI: Đà Lạt
+cabin:
+    business: Thương gia
+    economy: Phổ thông
+baggage:
+    '0': Chỉ xách tay (7kg)
+    '20': Ký gửi 20kg
+    '30': Ký gửi 30kg
+ticket:
+    list_title: Vé của tôi
+    admin_note: 'Bạn là admin: đổi và hủy được vé của mọi người.'
+    user_note: Bạn chỉ đổi và hủy được vé của chính mình. Voter của Symfony kiểm tra điều này cho từng vé.
+    new: + Đặt vé mới
+    total: Tổng số vé
+    mine: Vé của bạn
+    spent: Bạn đã chi
+    none: Bạn chưa có vé nào.
+    find_flights: Tìm chuyến bay
+    others_title: Vé của người khác
+    others_note: Bạn xem được nhưng không có nút đổi, vì Voter không cho phép.
+    yours: vé của bạn
+    booked_by: 'Đặt bởi %name%'
+    pnr: Mã đặt chỗ
+    view: Xem vé
+    change_seat: Đổi ghế
+    passenger: Hành khách
+    flight_date: Ngày bay
+    gate: Cổng
+    seat: Ghế
+    back: '← Vé của tôi'
+    boarding_pass: THẺ LÊN MÁY BAY
+    flight: Chuyến bay
+    date: Ngày
+    cabin: Hạng
+    baggage: Hành lý
+    aircraft: Máy bay
+    boarding_time: Giờ lên máy bay
+    terminal: Nhà ga
+    boarding_group: Nhóm lên máy bay
+    group_priority: 1 (ưu tiên)
+    counter_close: Đóng quầy
+    boarding_note: Có mặt tại cổng trước giờ lên máy bay. Mang theo giấy tờ tùy thân trùng tên hành khách.
+    payment: Chi tiết thanh toán
+    fare: 'Giá vé (%cabin%)'
+    tax: Thuế và phí (10%)
+    total_price: Tổng cộng
+    booked_at: 'Đặt lúc %time%'
+    edit_btn: Đổi ghế / hành lý
+    cancel_btn: Hủy vé
+    cancel_confirm: Hủy vé này? Không thể hoàn tác.
+    no_owner: chưa có chủ
+booking:
+    new_title: Đặt vé
+    new_sub: Nhập tên hành khách, chọn hành lý và bấm vào ghế trên sơ đồ.
+    choose_other: '← Chọn chuyến khác'
+    edit_title: 'Đổi vé %code%'
+    edit_sub: Bạn vào được trang này vì Voter cho phép (admin hoặc chủ vé).
+    back_to: '← Về vé %code%'
+    step1: Thông tin hành khách
+    passenger_name: Họ và tên hành khách
+    passenger_placeholder: 'Như trên giấy tờ tùy thân, ví dụ NGUYEN VAN AN'
+    baggage: Hành lý
+    step2: Chọn ghế ngồi
+    legend_free: Trống
+    legend_business: Thương gia
+    legend_selected: Đang chọn
+    legend_taken: Đã có người
+    legend_window: Cửa sổ
+    summary: Tóm tắt thanh toán
+    s_passenger: Hành khách
+    s_seat: Ghế
+    s_cabin: Hạng
+    s_fare: Giá vé
+    s_tax: Thuế và phí (10%)
+    s_baggage: Hành lý
+    s_total: Tổng cộng
+    confirm: Xác nhận đặt vé
+    update: Cập nhật vé
+    note: 'Hàng 1 đến 3 là hạng thương gia (giá x%mult%).'
+    rows_business: 'Hạng thương gia · hàng %range%'
+    rows_economy: 'Hạng phổ thông · hàng %range%'
+flash:
+    booked: 'Đặt vé thành công. Mã đặt chỗ của bạn: %code%'
+    updated: 'Đã cập nhật vé %code%.'
+    cancelled: Đã hủy vé.

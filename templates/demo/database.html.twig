@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Database{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <h1>Cơ sở dữ liệu đang dùng</h1>
+            <p>Doctrine nối app với CSDL qua biến <code>DATABASE_URL</code>. Đổi biến này là đổi CSDL, code không phải sửa.</p>
+        </div>
+    </div>
+
+    <div class="db-hero card">
+        <div class="db-engine {{ isSqlite ? 'sqlite' : 'maria' }}">{{ engine }}</div>
+        <dl class="db-info">
+            <div><dt>Loại</dt><dd>{{ engine }} <small>({{ driver }})</small></dd></div>
+            <div><dt>Phiên bản</dt><dd>{{ version }}</dd></div>
+            <div><dt>{{ isSqlite ? 'Tệp dữ liệu' : 'Máy chủ' }}</dt><dd><code>{{ location }}</code></dd></div>
+            <div><dt>{{ isSqlite ? 'Tên tệp' : 'Tên CSDL' }}</dt><dd><code>{{ dbname }}</code></dd></div>
+            <div><dt>Doctrine Platform</dt><dd><code>{{ platform }}</code></dd></div>
+        </dl>
+    </div>
+
+    <div class="section-title">Các bảng ({{ tables|length }})</div>
+    <div class="db-tables">
+        {% for t in tables %}
+            <details class="card db-table" {{ loop.index <= 3 and t.name != 'doctrine_migration_versions' ? 'open' }}>
+                <summary>
+                    <b>{{ t.name }}</b>
+                    <span class="badge badge-you">{{ t.count|number_format(0, ',', '.') }} dòng</span>
+                    <span class="t-muted">{{ t.columns|length }} cột</span>
+                </summary>
+                <div class="db-scroll">
+                    <table class="table">
+                        <thead><tr>{% for c in t.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                            {% for row in t.rows %}
+                                <tr>{% for v in row %}<td>{{ v is null ? 'NULL' : v }}</td>{% endfor %}</tr>
+                            {% else %}
+                                <tr><td colspan="{{ t.columns|length }}" class="empty">Bảng trống.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if t.count > 5 %}<div class="table-foot">Hiển thị 5 / {{ t.count|number_format(0, ',', '.') }} dòng</div>{% endif %}
+            </details>
+        {% endfor %}
+    </div>
+{% endblock %}

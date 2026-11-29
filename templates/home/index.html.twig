@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'home.title'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <div class="hero-in">
+            <h1>{{ 'home.hero_title'|trans }}</h1>
+            <p>{{ 'home.hero_sub'|trans }}</p>
+
+            <form class="search" method="get" action="{{ path('app_home') }}">
+                <div class="sf">
+                    <label for="from">{{ 'home.from'|trans }}</label>
+                    <select name="from" id="from">
+                        <option value="">{{ 'home.anywhere'|trans }}</option>
+                        {% for code, city in airports %}
+                            <option value="{{ code }}" {{ filters.from == code ? 'selected' }}>{{ ('city.' ~ code)|trans }} ({{ code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="sf">
+                    <label for="to">{{ 'home.to'|trans }}</label>
+                    <select name="to" id="to">
+                        <option value="">{{ 'home.anywhere'|trans }}</option>
+                        {% for code, city in airports %}
+                            <option value="{{ code }}" {{ filters.to == code ? 'selected' }}>{{ ('city.' ~ code)|trans }} ({{ code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="sf">
+                    <label for="date">{{ 'home.date'|trans }}</label>
+                    <input type="date" name="date" id="date" value="{{ filters.date }}" min="{{ 'now'|date('Y-m-d') }}">
+                </div>
+                <button class="btn btn-search">{{ 'home.search'|trans }}</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="page-head">
+        <div>
+            <h2 class="h2">{{ 'home.count'|trans({'%count%': flights|length}) }}</h2>
+            <p>{{ 'home.note'|trans }}</p>
+        </div>
+        {% if filters.from or filters.to or filters.date %}<a href="{{ path('app_home') }}">{{ 'home.clear'|trans }}</a>{% endif %}
+    </div>
+
+    <div class="flight-list">
+        {% for f in flights %}
+            <article class="card flight">
+                <div class="fl-airline">
+                    <span class="al-badge">{{ f.flightNumber|slice(0, 2) }}</span>
+                    <div><b>{{ f.airline }}</b><small>{{ f.flightNumber }} · {{ f.aircraft }}</small></div>
+                </div>
+
+                <div class="fl-route">
+                    <div class="pt">
+                        <div class="time">{{ f.departureAt|date('H:i') }}</div>
+                        <div class="ap">{{ f.origin }}</div>
+                        <small>{{ ('city.' ~ f.origin)|trans }}</small>
+                    </div>
+                    <div class="line">
+                        <small>{{ f.durationLabel }}</small>
+                        <div class="track"><span class="plane">✈</span></div>
+                        <small>{{ 'home.nonstop'|trans }}</small>
+                    </div>
+                    <div class="pt pt-r">
+                        <div class="time">{{ f.arrivalAt|date('H:i') }}</div>
+                        <div class="ap">{{ f.destination }}</div>
+                        <small>{{ ('city.' ~ f.destination)|trans }}</small>
+                    </div>
+                </div>
+
+                <div class="fl-date"><b>{{ f.departureAt|date('d/m') }}</b><small>{{ f.departureAt|date('Y') }}</small></div>
+
+                <div class="fl-price">
+                    <small>{{ 'home.from_price'|trans }}</small>
+                    <div class="amount">{{ f.price|number_format(0, ',', '.') }}<span>đ</span></div>
+                    <a class="btn" href="{{ path('app_ticket_new', {flight: f.id}) }}">{{ 'home.choose'|trans }}</a>
+                </div>
+            </article>
+        {% else %}
+            <div class="card empty">{{ 'home.empty'|trans }}</div>
+        {% endfor %}
+    </div>
+{% endblock %}

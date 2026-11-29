@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{{ 'app.title'|trans }}{% endblock %} · Symfony Demo</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><circle cx=%2264%22 cy=%2264%22 r=%2260%22 fill=%22%230b0d12%22/><text x=%2264%22 y=%2282%22 font-size=%2256%22 font-family=%22sans-serif%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%23fff%22>sf</text></svg>">
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+
+        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% if frankenphp_hot_reload %}
+        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+    </head>
+    {# Tắt Turbo Drive (Symfony UX): app này dùng trang tải đầy đủ. Turbo thay nội dung trang tại chỗ nên các ô chọn/lịch
+       tự vẽ bằng JavaScript không chạy lại sau khi form báo lỗi hoặc khi bấm Back. #}
+    <body data-turbo="false">
+        {% set route = app.request.attributes.get('_route') %}
+        {% set query = app.request.query.all %}
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="{{ path('app_ticket_index') }}">
+                    <img src="{{ asset('img/symfony_black_02.svg') }}" alt="Symfony">
+                    <span class="brand-tag">Flights</span>
+                </a>
+                <nav class="nav">
+                    <a href="{{ path('app_home') }}" class="{{ route == 'app_home' ? 'active' : '' }}">{{ 'nav.flights'|trans }}</a>
+                    <a href="{{ path('app_ticket_index') }}" class="{{ route starts with 'app_ticket' ? 'active' : '' }}">{{ 'nav.tickets'|trans }}</a>
+                    <a href="{{ path('app_demo_autowiring') }}" class="{{ route == 'app_demo_autowiring' ? 'active' : '' }}">Autowiring</a>
+                    {% if app.user and app.user.admin %}
+                        <a href="{{ path('app_demo_database') }}" class="{{ route == 'app_demo_database' ? 'active' : '' }}">Database</a>
+                    {% endif %}
+                </nav>
+                <div class="userbox">
+                    {# Chuyển ngôn ngữ: ?lang=vi hoặc ?lang=en (xem LocaleListener) #}
+                    <div class="lang" title="{{ 'lang.switch'|trans }}">
+                        <a href="{{ app.request.pathInfo }}?{{ query|merge({lang: 'vi'})|url_encode }}" class="{{ app.request.locale == 'vi' ? 'on' }}">VI</a>
+                        <a href="{{ app.request.pathInfo }}?{{ query|merge({lang: 'en'})|url_encode }}" class="{{ app.request.locale == 'en' ? 'on' }}">EN</a>
+                    </div>
+                    {% if app.user %}
+                        <span class="who">{{ app.user.displayName }}</span>
+                        {% if 'ROLE_ADMIN' in app.user.roles %}
+                            <span class="badge badge-admin">ADMIN</span>
+                        {% else %}
+                            <span class="badge badge-you">USER</span>
+                        {% endif %}
+                        <a class="btn btn-ghost" href="{{ path('app_logout') }}">{{ 'auth.logout'|trans }}</a>
+                    {% else %}
+                        <a class="btn btn-ghost" href="{{ path('app_login') }}">{{ 'auth.login'|trans }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ type }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+
+        <script src="{{ asset('js/ui.js') }}"></script>
+        <footer class="footer">{{ 'footer'|trans }}</footer>
+    </body>
+</html>

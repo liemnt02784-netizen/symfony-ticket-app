@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Autowiring{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <h1>Autowiring là gì?</h1>
+            <p>Bạn chỉ cần nói "tôi cần gì". Symfony tự tìm, tự tạo và đưa cho bạn.</p>
+        </div>
+    </div>
+
+    <div class="section-title">Chuyện gì xảy ra khi bạn mở trang này?</div>
+    <div class="flow">
+        <div class="card flow-box b1">
+            <span class="who">1. Controller (người cần)</span>
+            <span class="say">"Tôi cần một <code>FareCalculator</code> để tính giá vé."</span>
+            <span class="where">src/Controller/AutowiringDemoController.php, dòng 16</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="card flow-box b2">
+            <span class="who">2. Symfony (người cung cấp)</span>
+            <span class="say">Đọc kiểu của tham số, tìm đúng service, tự tạo và đưa vào.</span>
+            <span class="where">Không cần bạn cấu hình gì</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="card flow-box b3">
+            <span class="who">3. Service (người làm việc)</span>
+            <span class="say">Tính giá vé và trả kết quả.</span>
+            <span class="where">src/Service/FareCalculator.php</span>
+        </div>
+    </div>
+
+    <div class="section-title">Khác biệt với tự làm tay</div>
+    <div class="compare">
+        <div class="card panel bad">
+            <span class="tag">Không có autowiring</span>
+<pre>public function new(): Response
+{
+    // controller tự tạo mọi thứ, tự nối dây
+    $fares   = new FareCalculator();
+    $repo    = new TicketRepository($registry);
+    $flights = new FlightRepository($registry);
+    // ... và $registry lấy ở đâu?
+}</pre>
+            <ul>
+                <li>Phải tự viết <code>new</code> ở mọi nơi cần dùng</li>
+                <li>Service cần thêm đồ khác thì phải tự tạo cả chuỗi</li>
+            </ul>
+        </div>
+        <div class="card panel good">
+            <span class="tag">Có autowiring (Symfony)</span>
+<pre>public function new(
+    FareCalculator $fares,
+    TicketRepository $tickets,
+    FlightRepository $flights,
+): Response
+{
+    // chỉ khai báo, Symfony đưa vào
+}</pre>
+            <ul>
+                <li>Controller chỉ khai báo cần gì</li>
+                <li>Thay service khác hoặc viết test rất dễ</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section-title">Trong demo đặt vé này, autowiring giúp gì?</div>
+    <div class="why why-3">
+        <div class="card"><b>1. Một service, nhiều nơi dùng</b>
+            <span><code>FareCalculator</code> được dùng ở <b>4 nơi</b>: đặt vé, đổi vé, xem vé và dữ liệu mẫu. Không nơi nào viết <code>new FareCalculator()</code>. Muốn đổi cách tính giá (ví dụ thuế 8%) chỉ sửa đúng một file.</span></div>
+        <div class="card"><b>2. Controller gọn, không biết cách tạo</b>
+            <span>Hàm đặt vé cần 5 thứ (CSDL, 2 repository, tính giá, form). Controller chỉ khai báo kiểu, không phải biết repository cần <code>ManagerRegistry</code> hay thứ gì khác để dựng.</span></div>
+        <div class="card"><b>3. Viết test và thay thế dễ</b>
+            <span>Khi test có thể đưa một <code>FareCalculator</code> giả (giá cố định) vào mà không sửa controller. Đây là lý do code lớn vẫn dễ bảo trì.</span></div>
+    </div>
+
+    <div class="section-title">Xem tận mắt: service tính giá</div>
+    <div class="card result">
+        <div class="calc">
+            <div class="calc-col">
+                <small>Phổ thông · ghế 12A · hành lý 20kg</small>
+                <div class="calc-row"><span>Giá vé</span><b>{{ economy.fare|number_format(0, ',', '.') }}đ</b></div>
+                <div class="calc-row"><span>Thuế phí</span><b>{{ economy.tax|number_format(0, ',', '.') }}đ</b></div>
+                <div class="calc-row"><span>Hành lý</span><b>{{ economy.baggage|number_format(0, ',', '.') }}đ</b></div>
+                <div class="calc-total">{{ economy.total|number_format(0, ',', '.') }}đ</div>
+            </div>
+            <div class="calc-col">
+                <small>Thương gia · ghế 2C · hành lý 20kg</small>
+                <div class="calc-row"><span>Giá vé</span><b>{{ business.fare|number_format(0, ',', '.') }}đ</b></div>
+                <div class="calc-row"><span>Thuế phí</span><b>{{ business.tax|number_format(0, ',', '.') }}đ</b></div>
+                <div class="calc-row"><span>Hành lý</span><b>{{ business.baggage|number_format(0, ',', '.') }}đ</b></div>
+                <div class="calc-total">{{ business.total|number_format(0, ',', '.') }}đ</div>
+            </div>
+        </div>
+        <p class="calc-note">Hai kết quả trên do <code>FareCalculator</code> tính. Controller trang này không tự <code>new</code> nó.
+           Muốn xem Symfony có sẵn những service nào để xin: chạy <code>php bin/console debug:autowiring</code>.</p>
+    </div>
+
+    <div class="section-title">Ví dụ nhỏ: bộ đếm mã</div>
+    <div class="card result">
+        <div class="code">{{ ticket_code }}</div>
+        <p>Mã này do <code>TicketNumberGenerator</code> tạo. Bấm tải lại trang: mã vẫn là <code>TK-0001</code>, vì mỗi lần tải PHP chạy lại từ đầu.
+           Dữ liệu muốn giữ lại phải lưu vào CSDL (như danh sách vé).</p>
+        <a class="btn" href="{{ path('app_demo_autowiring') }}">Tải lại thử</a>
+    </div>
+{% endblock %}

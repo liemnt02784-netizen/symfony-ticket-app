@@ -1,0 +1,7 @@
+ticket:
+    name:
+        required: Please enter the passenger name.
+    seat:
+        required: Please choose a seat on the map.
+        invalid: Invalid seat number.
+        taken: 'Seat {{ value }} is already taken, please choose another seat.'

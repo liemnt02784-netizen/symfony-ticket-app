@@ -1,0 +1,45 @@
+{# Thẻ lên máy bay (boarding pass) thu nhỏ. Nút Đổi/Hủy chỉ hiện khi Voter cho phép. #}
+{% set f = ticket.flight %}
+<article class="pass">
+    <div class="pass-main">
+        <div class="pass-top">
+            <span class="al-badge">{{ f.flightNumber|slice(0, 2) }}</span>
+            <b>{{ f.airline }}</b>
+            <span class="pass-fn">{{ f.flightNumber }}</span>
+            <span class="cabin cabin-{{ ticket.business ? 'biz' : 'eco' }}">{{ ticket.cabinLabel|trans }}</span>
+        </div>
+
+        <div class="pass-route">
+            <div><div class="code-big">{{ f.origin }}</div><small>{{ ('city.' ~ f.origin)|trans }}</small><div class="time">{{ f.departureAt|date('H:i') }}</div></div>
+            <div class="pass-line"><small>{{ f.durationLabel }}</small><div class="track"><span class="plane">✈</span></div></div>
+            <div class="pt-r"><div class="code-big">{{ f.destination }}</div><small>{{ ('city.' ~ f.destination)|trans }}</small><div class="time">{{ f.arrivalAt|date('H:i') }}</div></div>
+        </div>
+
+        <dl class="pass-grid">
+            <div><dt>{{ 'ticket.passenger'|trans }}</dt><dd>{{ ticket.passengerName }}</dd></div>
+            <div><dt>{{ 'ticket.flight_date'|trans }}</dt><dd>{{ f.departureAt|date('d/m/Y') }}</dd></div>
+            <div><dt>{{ 'ticket.gate'|trans }}</dt><dd>{{ f.gate }}</dd></div>
+            <div><dt>{{ 'ticket.seat'|trans }}</dt><dd class="seat-big">{{ ticket.seat }}</dd></div>
+        </dl>
+
+        <div class="pass-owner">
+            {% if ticket.owner %}
+                <span class="avatar av-{{ ticket.owner.id % 5 }}">{{ ticket.owner.displayName|first }}</span>
+                <span class="t-muted">{{ 'ticket.booked_by'|trans({'%name%': ticket.owner.displayName}) }}</span>
+                {% if ticket.owner == app.user %}<span class="badge badge-you">{{ 'ticket.yours'|trans }}</span>{% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="pass-side">
+        <div class="pnr"><small>{{ 'ticket.pnr'|trans }}</small><b>{{ ticket.code }}</b></div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="pass-total">{{ ticket.totalPrice|number_format(0, ',', '.') }}đ</div>
+        <div class="pass-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ path('app_ticket_show', {id: ticket.id}) }}">{{ 'ticket.view'|trans }}</a>
+            {% if is_granted('TICKET_EDIT', ticket) %}
+                <a class="btn btn-sm" href="{{ path('app_ticket_edit', {id: ticket.id}) }}">{{ 'ticket.change_seat'|trans }}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

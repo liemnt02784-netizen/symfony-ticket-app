@@ -1,0 +1,145 @@
+{% set f = flight %}
+{{ form_start(form, {'attr': {'class': 'booking', 'novalidate': 'novalidate'}}) }}
+    <div class="booking-grid">
+        <div class="booking-main">
+            <div class="card flight-brief">
+                <div class="fb-top">
+                    <span class="al-badge">{{ f.flightNumber|slice(0, 2) }}</span>
+                    <b>{{ f.airline }}</b><span class="t-muted">{{ f.flightNumber }} · {{ f.aircraft }}</span>
+                </div>
+                <div class="fb-route">
+                    <div><b>{{ f.departureAt|date('H:i') }}</b><small>{{ f.origin }} · {{ ('city.' ~ f.origin)|trans }}</small></div>
+                    <div class="fb-line"><small>{{ f.durationLabel }}</small><div class="track"><span class="plane">✈</span></div></div>
+                    <div class="pt-r"><b>{{ f.arrivalAt|date('H:i') }}</b><small>{{ f.destination }} · {{ ('city.' ~ f.destination)|trans }}</small></div>
+                    <div class="fb-date"><b>{{ f.departureAt|date('d/m/Y') }}</b><small>{{ 'ticket.gate'|trans }} {{ f.gate }}</small></div>
+                </div>
+            </div>
+
+            <div class="card card-pad">
+                <div class="step-title"><span>1</span>{{ 'booking.step1'|trans }}</div>
+                <div class="two-col">
+                    {{ form_row(form.passengerName) }}
+                    {{ form_row(form.baggageKg) }}
+                </div>
+
+                <div class="step-title"><span>2</span>{{ 'booking.step2'|trans }}</div>
+                <div class="legend">
+                    <i class="lg lg-free"></i>{{ 'booking.legend_free'|trans }}
+                    <i class="lg lg-biz"></i>{{ 'booking.legend_business'|trans }}
+                    <i class="lg lg-sel"></i>{{ 'booking.legend_selected'|trans }}
+                    <i class="lg lg-taken"></i>{{ 'booking.legend_taken'|trans }}
+                    <i class="lg lg-win"></i>{{ 'booking.legend_window'|trans }}
+                </div>
+                <div class="cabin-clip">
+                    <div class="cabin-wrap"><div id="seatmap" class="seatmap"></div></div>
+                </div>
+                {{ form_widget(form.seat) }}
+                {{ form_errors(form.seat) }}
+                {{ form_errors(form) }}
+            </div>
+        </div>
+
+        <aside class="card card-pad summary">
+            <div class="sum-title">{{ 'booking.summary'|trans }}</div>
+            <div class="sum-row"><span>{{ 'booking.s_passenger'|trans }}</span><b id="sum-name">—</b></div>
+            <div class="sum-row"><span>{{ 'booking.s_seat'|trans }}</span><b id="sum-seat">—</b></div>
+            <div class="sum-row"><span>{{ 'booking.s_cabin'|trans }}</span><b id="sum-cabin">—</b></div>
+            <div class="sum-sep"></div>
+            <div class="sum-row"><span>{{ 'booking.s_fare'|trans }}</span><b id="sum-fare">0đ</b></div>
+            <div class="sum-row"><span>{{ 'booking.s_tax'|trans }}</span><b id="sum-tax">0đ</b></div>
+            <div class="sum-row"><span>{{ 'booking.s_baggage'|trans }}</span><b id="sum-bag">0đ</b></div>
+            <div class="sum-total"><span>{{ 'booking.s_total'|trans }}</span><b id="sum-total">0đ</b></div>
+            <button class="btn btn-block">{{ button_label }}</button>
+            <p class="sum-note">{{ 'booking.note'|trans({'%mult%': fare.businessMultiplier}) }}</p>
+        </aside>
+    </div>
+{{ form_end(form) }}
+
+<script src="{{ asset('js/plane.js') }}"></script>
+<script>
+(function () {
+    var FARE = {{ fare|json_encode|raw }};
+    // Chuỗi chữ cho JavaScript, dịch ở server theo ngôn ngữ hiện tại
+    var T = {{ {
+        business: 'cabin.business'|trans,
+        economy: 'cabin.economy'|trans,
+        rowsBusiness: 'booking.rows_business'|trans,
+        rowsEconomy: 'booking.rows_economy'|trans
+    }|json_encode|raw }};
+    var taken = {{ taken|json_encode|raw }};
+    var ROWS = 15, LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    var nameIn = document.getElementById('{{ form.passengerName.vars.id }}');
+    var bagSel = document.getElementById('{{ form.baggageKg.vars.id }}');
+    var hidden = document.getElementById('{{ form.seat.vars.id }}');
+    var map = document.getElementById('seatmap');
+    var chosen = (hidden.value || '').toUpperCase();
+
+    function money(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+    function isBiz(seat) { var r = parseInt(seat, 10); return r > 0 && r <= FARE.businessRows; }
+
+    // Nền máy bay nhìn từ trên xuống nằm dưới sơ đồ ghế (xem public/js/plane.js)
+    PlaneBg.mount(map.parentNode);
+
+    function draw() {
+        map.innerHTML = '';
+        // Hàng chữ cột A B C | D E F ở đầu, như sơ đồ ghế trên máy bay thật
+        var head = document.createElement('div');
+        head.className = 'seat-row col-head';
+        LETTERS.forEach(function (l, i) {
+            if (i === 3) { var gap = document.createElement('span'); gap.className = 'aisle'; head.appendChild(gap); }
+            var c = document.createElement('span'); c.className = 'col-letter'; c.textContent = l; head.appendChild(c);
+        });
+        map.appendChild(head);
+        for (var r = 1; r <= ROWS; r++) {
+            if (r === 1 || r === FARE.businessRows + 1) {
+                var tag = document.createElement('div');
+                tag.className = 'cabin-tag' + (r === 1 ? ' biz' : '');
+                tag.textContent = r === 1 ? T.rowsBusiness.replace('%range%', '1-' + FARE.businessRows) : T.rowsEconomy.replace('%range%', (FARE.businessRows + 1) + '-' + ROWS);
+                map.appendChild(tag);
+            }
+            var biz = r <= FARE.businessRows;
+            var row = document.createElement('div');
+            row.className = 'seat-row' + (biz ? ' biz' : '');
+            // Cửa sổ máy bay hai bên thân
+            var wl = document.createElement('span'); wl.className = 'win win-l'; row.appendChild(wl);
+            var wr = document.createElement('span'); wr.className = 'win win-r'; row.appendChild(wr);
+            LETTERS.forEach(function (l, i) {
+                if (i === 3) { var aisle = document.createElement('span'); aisle.className = 'aisle'; aisle.textContent = r; row.appendChild(aisle); }
+                if (biz && (l === 'B' || l === 'E')) { var sp = document.createElement('span'); sp.className = 'seat-space'; row.appendChild(sp); return; }
+                var id = r + l;
+                var b = document.createElement('button');
+                b.type = 'button'; b.dataset.seat = id; b.textContent = l;
+                b.className = 'seat' + (biz ? ' seat-biz' : '');
+                if (taken.indexOf(id) !== -1) { b.className += ' taken'; b.disabled = true; }
+                else if (id === chosen) { b.className += ' sel'; }
+                b.addEventListener('click', pick);
+                row.appendChild(b);
+            });
+            map.appendChild(row);
+        }
+        sync();
+    }
+    function pick(e) {
+        chosen = e.currentTarget.dataset.seat;
+        map.querySelectorAll('.seat.sel').forEach(function (s) { s.classList.remove('sel'); });
+        e.currentTarget.classList.add('sel');
+        sync();
+    }
+    function sync() {
+        hidden.value = chosen;
+        var fare = FARE.price * (chosen && isBiz(chosen) ? FARE.businessMultiplier : 1);
+        var tax = Math.round(fare * FARE.taxRate);
+        var bag = FARE.baggage[bagSel.value] || 0;
+        document.getElementById('sum-name').textContent = nameIn.value.trim() || '—';
+        document.getElementById('sum-seat').textContent = chosen || '—';
+        document.getElementById('sum-cabin').textContent = chosen ? (isBiz(chosen) ? T.business : T.economy) : '—';
+        document.getElementById('sum-fare').textContent = money(fare);
+        document.getElementById('sum-tax').textContent = money(tax);
+        document.getElementById('sum-bag').textContent = money(bag);
+        document.getElementById('sum-total').textContent = money(fare + tax + bag);
+    }
+    nameIn.addEventListener('input', sync);
+    bagSel.addEventListener('change', sync);
+    draw();
+})();
+</script>

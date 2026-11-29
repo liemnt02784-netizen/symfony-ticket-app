@@ -1,0 +1,127 @@
+app:
+    title: Flight booking
+nav:
+    flights: Flights
+    tickets: My tickets
+lang:
+    switch: Language
+footer: >-
+    Symfony 8.1 · presentation demo. Symfony is a trademark of Symfony SAS;
+    this learning demo is not affiliated with or sponsored by Symfony.
+auth:
+    login: Sign in
+    logout: Sign out
+    subtitle: Use the demo sample accounts.
+    email: Email
+    password: Password
+    quick:
+        admin: edit/cancel any ticket
+        an: only An's tickets
+        binh: only Binh's tickets
+home:
+    title: Find flights
+    hero_title: Where are you flying today?
+    hero_sub: Pick a flight, pick a seat, get your ticket in seconds.
+    from: From
+    to: To
+    date: Departure date
+    anywhere: Anywhere
+    search: Search flights
+    count: '%count% flights'
+    note: Booking requires signing in. Prices shown are economy fares, taxes and fees not included.
+    clear: Clear filters
+    nonstop: Non-stop
+    from_price: from
+    choose: Select
+    empty: No matching flights. Try changing the origin, destination or date.
+city:
+    SGN: Ho Chi Minh City
+    HAN: Hanoi
+    DAD: Da Nang
+    PQC: Phu Quoc
+    CXR: Nha Trang
+    DLI: Da Lat
+cabin:
+    business: Business
+    economy: Economy
+baggage:
+    '0': Carry-on only (7kg)
+    '20': Checked bag 20kg
+    '30': Checked bag 30kg
+ticket:
+    list_title: My tickets
+    admin_note: 'You are an admin: you can change and cancel anyone''s ticket.'
+    user_note: You can only change and cancel your own tickets. Symfony's Voter checks this for every ticket.
+    new: + Book a ticket
+    total: Total tickets
+    mine: Your tickets
+    spent: You have spent
+    none: You have no tickets yet.
+    find_flights: Find flights
+    others_title: Other people's tickets
+    others_note: You can view them but there is no change button, because the Voter does not allow it.
+    yours: your ticket
+    booked_by: 'Booked by %name%'
+    pnr: Booking code
+    view: View ticket
+    change_seat: Change seat
+    passenger: Passenger
+    flight_date: Flight date
+    gate: Gate
+    seat: Seat
+    back: '← My tickets'
+    boarding_pass: BOARDING PASS
+    flight: Flight
+    date: Date
+    cabin: Cabin
+    baggage: Baggage
+    aircraft: Aircraft
+    boarding_time: Boarding time
+    terminal: Terminal
+    boarding_group: Boarding group
+    group_priority: 1 (priority)
+    counter_close: Check-in closes
+    boarding_note: Be at the gate before boarding time. Bring an ID matching the passenger name.
+    payment: Payment details
+    fare: 'Fare (%cabin%)'
+    tax: Taxes and fees (10%)
+    total_price: Total
+    booked_at: 'Booked on %time%'
+    edit_btn: Change seat / baggage
+    cancel_btn: Cancel ticket
+    cancel_confirm: Cancel this ticket? This cannot be undone.
+    no_owner: no owner
+booking:
+    new_title: Book a ticket
+    new_sub: Enter the passenger name, choose baggage and click a seat on the map.
+    choose_other: '← Choose another flight'
+    edit_title: 'Change ticket %code%'
+    edit_sub: You can open this page because the Voter allows it (admin or ticket owner).
+    back_to: '← Back to ticket %code%'
+    step1: Passenger details
+    passenger_name: Passenger full name
+    passenger_placeholder: 'As on your ID, e.g. NGUYEN VAN AN'
+    baggage: Baggage
+    step2: Choose your seat
+    legend_free: Free
+    legend_business: Business
+    legend_selected: Selected
+    legend_taken: Taken
+    legend_window: Window
+    summary: Payment summary
+    s_passenger: Passenger
+    s_seat: Seat
+    s_cabin: Cabin
+    s_fare: Fare
+    s_tax: Taxes and fees (10%)
+    s_baggage: Baggage
+    s_total: Total
+    confirm: Confirm booking
+    update: Update ticket
+    note: 'Rows 1 to 3 are business class (fare x%mult%).'
+    rows_business: 'Business class · rows %range%'
+    rows_economy: 'Economy class · rows %range%'
+flash:
+    booked: 'Booking confirmed. Your booking code: %code%'
+    updated: 'Ticket %code% updated.'
+    cancelled: Ticket cancelled.

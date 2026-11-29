@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'booking.new_title'|trans }}{% endblock %}
+
+{% block body %}
+    <a class="back" href="{{ path('app_home') }}">{{ 'booking.choose_other'|trans }}</a>
+    <div class="page-head">
+        <div>
+            <h1>{{ 'booking.new_title'|trans }}</h1>
+            <p>{{ 'booking.new_sub'|trans }}</p>
+        </div>
+    </div>
+
+    {{ include('ticket/_form.html.twig', {'button_label': 'booking.confirm'|trans}) }}
+{% endblock %}

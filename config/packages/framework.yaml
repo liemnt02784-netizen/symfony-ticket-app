@@ -1,0 +1,19 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Note that the session will be started ONLY if you read or write from it.
+    # Tên cookie phiên lấy từ biến SESSION_NAME (nếu không có thì dùng tham số app_session_name).
+    # Nhờ vậy chạy 2 bản app (MariaDB cổng 8001, SQLite cổng 8002) không ghi đè cookie đăng nhập của nhau,
+    # vì trình duyệt chia sẻ cookie giữa các cổng của cùng một địa chỉ.
+    session:
+        name: '%env(default:app_session_name:SESSION_NAME)%'
+
+    #esi: true
+    #fragments: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
